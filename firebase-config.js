@@ -1,9 +1,9 @@
 // Вставь сюда настройки своего проекта Firebase из консоли Firebase.
 export const firebaseConfig = {
-  apiKey: "ВСТАВЬ_API_KEY",
-  authDomain: "ВСТАВЬ_PROJECT_ID.firebaseapp.com",
-  projectId: "ВСТАВЬ_PROJECT_ID",
-  storageBucket: "ВСТАВЬ_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "ВСТАВЬ_MESSAGING_SENDER_ID",
-  appId: "ВСТАВЬ_APP_ID"
+  apiKey: "AIzaSyDAeSVgSG5bY0ayxx5YkG0VB4r",
+  authDomain: "cochka.firebaseapp.com",
+  projectId: "cochka",
+  storageBucket: "cochka.firebasestorage.app",
+  messagingSenderId: "875642179974",
+  appId: "1:875642179974:web:a80ea54316c1b23c2f5c07"
 };
