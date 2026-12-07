@@ -39,7 +39,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
 #rest{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:536px;margin:auto;background:var(--rb);color:var(--rf);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:5}
 #rest[hidden]{display:none}#rt{font-size:38px;flex:1}#rest button{padding:8px 10px;border-radius:9px;background:rgba(128,128,128,.3);font-weight:600}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--c);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav[hidden]{display:none}nav button{flex:1;padding:14px 0;font-weight:600;color:var(--m)}nav button.on{color:var(--a)}
+nav[hidden]{display:none}nav button{flex:1;padding:14px 0;font-size:14px;font-weight:600;color:var(--m)}nav button.on{color:var(--a)}
 #sheet{position:fixed;inset:0;background:rgba(20,24,33,.5);z-index:10;display:flex;align-items:flex-end}#sheet[hidden]{display:none}
 .sh{background:var(--bg);width:100%;max-height:85%;overflow:auto;border-radius:18px 18px 0 0;padding:14px;max-width:560px;margin:auto}
 .sh input,.sh select,.auth input,.bw input{width:100%;padding:12px;border:2px solid var(--ln);border-radius:var(--rad);background:var(--inp);color:var(--ink)}
@@ -72,7 +72,7 @@ nav[hidden]{display:none}nav button{flex:1;padding:14px 0;font-weight:600;color:
 <div id="hd"></div>
 <main id="v"></main>
 <div id="rest" hidden><span id="rt" class="n"></span><button data-a="rm">−15</button><button data-a="rp">+15</button><button data-a="rs">Пропустить</button></div>
-<nav hidden><button data-a="t0">Тренировка</button><button data-a="t1">История</button><button data-a="t2">Статистика</button></nav>
+<nav hidden><button data-a="t0">Тренировка</button><button data-a="t1">История</button><button data-a="t2">Статистика</button><button data-a="t3">Питание</button></nav>
 <div id="sheet" hidden></div>
 <div id="toast" hidden></div>
 
@@ -90,7 +90,7 @@ const LIB={Грудь:'Жим лёжа,Жим гантелей лёжа,Жим �
 const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let U=null,W=[],T=[],X=[],B=[],tab=0,cm=0,sel='',open='',rest=0,unsub=[],au=null,sil,bp,restTot=0,erI=0;
-let CM=new Map(),SX=[];
+let CM=new Map(),SX=[],ND=0,M=[],FD=[];
 const TYPES=[['cable','Кроссовер / блок'],['bar','Штанга'],['db','Гантели'],['machine','Тренажёр'],['body','Свой вес']];
 function rebuild(){CM=new Map();Object.entries(LIB).forEach(([g,t])=>t.split(',').forEach(n=>CM.set(n.toLowerCase(),{n,g})));[...X,...SX].forEach(x=>{const k=x.n.toLowerCase();CM.set(k,{...CM.get(k),...x})})}
 function eqOf(n){const x=CM.get(n.toLowerCase());if(x&&x.t)return x.t;n=n.toLowerCase();return /кроссовер|блок/.test(n)?'cable':/гантел|молотк|разводк|махи|шраг/.test(n)?'db':/тренажёр|жим ногами|разгибание ног|сгибание ног|носки|гиперэкст/.test(n)?'machine':/подтяг|отжим|планк|скручив|выпад|вис|паллоф|болгарск/.test(n)?'body':'bar'}
@@ -153,7 +153,7 @@ return`<h2>Статистика</h2><div class="card row"><div class="grow"><div
 
 function draw(){$('nav').hidden=!U;if(!U){$('#hd').innerHTML='';$('#v').innerHTML=authV();return}
 $('#hd').innerHTML=`<b class="n">Gym Log</b><span class="m">${esc(nick())}</span><button class="x" data-a="cfg" title="Настройки">⚙</button><button class="x" data-a="out">Выйти</button>`;
-$('#v').innerHTML=[v0,v1,v2][tab]();document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==tab))}
+$('#v').innerHTML=[v0,v1,v2,v3][tab]();document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==tab))}
 
 // ---------- picker ----------
 function pick(cb){const s=$('#sheet');s.hidden=false;
@@ -165,7 +165,7 @@ $('#pl').onclick=e=>{const b=e.target.closest('.pi');if(b){s.hidden=true;s.inner
 // ---------- actions ----------
 async function doAuth(reg){const l=$('#lg').value.trim(),p=$('#pw').value;if(!l||!p)return $('#err').textContent='Введи логин и пароль';
 try{await(reg?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,mail(l),p)}catch(e){const c=e.code||'';$('#err').textContent=/invalid-cred|wrong-pass|user-not/.test(c)?'Неверный логин или пароль':/in-use/.test(c)?'Такой логин уже занят':/weak/.test(c)?'Пароль минимум 6 символов':/api-key|configuration/.test(c)?'Проверь конфиг Firebase в index.html':c}}
-const A={login:()=>doAuth(0),reg:()=>doAuth(1),out:()=>signOut(auth),t0:()=>{tab=0;draw()},t1:()=>{tab=1;draw()},t2:()=>{tab=2;draw()},
+const A={login:()=>doAuth(0),reg:()=>doAuth(1),out:()=>signOut(auth),t0:()=>{tab=0;draw()},t1:()=>{tab=1;draw()},t2:()=>{tab=2;draw()},t3:()=>{tab=3;draw()},dp:()=>{ND--;draw()},dn:()=>{if(ND<0){ND++;draw()}},addF:()=>foodPick(),goal:()=>goalSheet(),delF:i=>{const d=dayKey(ND),m=M.find(x=>x.id==d);m.items.splice(i,1);setDoc(P('meals',d),{d,items:m.items});draw()},
 new:()=>startW([],'Тренировка'),again:()=>{const w=W.find(w=>w.done);startW(w.ex,w.name)},rep:i=>{const w=W.find(w=>w.id==i);tab=0;if(cur())return toast('Сначала заверши текущую тренировку');startW(w.ex,w.name)},
 tpl:i=>{const t=T.find(t=>t.id==i);startW(t.ex,t.name)},delT:i=>confirm('Удалить шаблон?')&&deleteDoc(P('templates',i)),
 addEx:()=>pick(e=>{const w=cur();w.ex.push({n:e.n,g:e.g,ss:false,s:[mk(e.n,[])]});sv()}),rmEx:i=>{cur().ex.splice(i,1);sv()},ss:i=>{const e=cur().ex[i];e.ss=!e.ss;sv()},
@@ -188,11 +188,11 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id=='se'){sel=t.val
 
 // ---------- sheets ----------
 function openCfg(){const s=$('#sheet');s.hidden=false;const tg=(k,n)=>`<button class="btn ${S[k]?'pri':''}" data-tg="${k}">${n}: ${S[k]?'вкл':'выкл'}</button>`;
-s.innerHTML=`<div class="sh"><div class="row"><b class="grow big">Настройки</b><button class="x" id="cl">✕</button></div><h3>Тема</h3>${THEMES.map(([k,n,d])=>`<button class="btn ${S.theme==k?'pri':''}" data-th="${k}">${n}<div style="font-weight:400;font-size:13px;opacity:.75">${d}</div></button>`).join('')}<h3>Отдых по умолчанию, секунд</h3><div class="pg">${[30,45,60,90,120,180].map(v=>`<button class="chip ${S.rest==v?'on':''}" data-rs="${v}">${v}</button>`).join('')}</div><h3>Звук и вибрация</h3>${tg('sound','Звук')}${tg('vib','Вибрация')}<button class="btn" data-tg="test">Проверить звук</button></div>`}
+s.innerHTML=`<div class="sh"><div class="row"><b class="grow big">Настройки</b><button class="x" id="cl">✕</button></div><h3>Тема</h3>${THEMES.map(([k,n,d])=>`<button class="btn ${S.theme==k?'pri':''}" data-th="${k}">${n}<div style="font-weight:400;font-size:13px;opacity:.75">${d}</div></button>`).join('')}<h3>Отдых по умолчанию, секунд</h3><div class="pg">${[30,45,60,90,120,180].map(v=>`<button class="chip ${S.rest==v?'on':''}" data-rs="${v}">${v}</button>`).join('')}</div><div class="row"><input id="rc2" inputmode="numeric" placeholder="Своё значение, секунд" value="${[30,45,60,90,120,180].includes(S.rest)?'':S.rest}"><button class="btn pri" data-rs="c" style="width:auto;margin:0;padding:12px 18px">OK</button></div><h3>Звук и вибрация</h3>${tg('sound','Звук')}${tg('vib','Вибрация')}<button class="btn" data-tg="test">Проверить звук</button></div>`}
 function erSheet(){const e=cur().ex[erI],s=$('#sheet');s.hidden=false;
 s.innerHTML=`<div class="sh"><div class="row"><b class="grow big">Отдых: ${esc(e.n)}</b><button class="x" id="cl">✕</button></div><p class="m">Применится к этому упражнению и запомнится на будущее.</p><div class="pg">${[30,45,60,90,120,180,240].map(v=>`<button class="chip ${rf(e)==v?'on':''}" data-rv="${v}">${v}</button>`).join('')}</div><input id="rc" inputmode="numeric" placeholder="Своё значение, секунд" style="margin-bottom:10px"><button class="btn pri" data-rv="c">Готово</button></div>`}
 $('#sheet').onclick=ev=>{const s=$('#sheet');if(ev.target===s||ev.target.closest('#cl'))return s.hidden=true;const b=ev.target.closest('[data-th],[data-rs],[data-tg],[data-rv]');if(!b)return;const d=b.dataset;
-if(d.th){setS({theme:d.th});openCfg()}else if(d.rs){setS({rest:+d.rs});openCfg()}
+if(d.th){setS({theme:d.th});openCfg()}else if(d.rs){const v=d.rs=='c'?parseInt($('#rc2').value):+d.rs;if(v>0){setS({rest:v});openCfg()}else toast('Введи секунды')}
 else if(d.tg=='test'){initAu();au.onended=null;au.loop=false;au.src=bp;au.play().catch(()=>toast('Браузер не дал включить звук'))}
 else if(d.tg){setS({[d.tg]:!S[d.tg]});openCfg()}
 else if(d.rv){const v=d.rv=='c'?parseInt($('#rc').value):+d.rv;if(v>0){const w=cur(),e=w.ex[erI];e.rest=v;setS({restBy:{...S.restBy,[e.n]:v}});save(w);s.hidden=true;draw()}}};
@@ -207,10 +207,37 @@ function photoSheet(i){const e=cur().ex[i],s=$('#sheet'),x=CM.get(e.n.toLowerCas
 s.innerHTML=`<div class="sh"><div class="row"><b class="grow big">${esc(e.n)}</b><button class="x" id="cl">✕</button></div><div style="display:flex;justify-content:center;margin:12px 0">${thumb(e.n,e.g,220)}</div><label class="btn pri" style="cursor:pointer">${x&&x.img?'Заменить фото':'Загрузить фото'}<input type="file" id="pf" accept="image/*" hidden></label><p class="m">Фото увидят все пользователи.</p></div>`;
 $('#pf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const img=await shrink(f);setDoc(doc(db,'ex',exId(e.n)),{n:e.n,g:e.g,img,by:U.uid},{merge:true}).then(()=>toast('Фото сохранено')).catch(noPerm);s.hidden=true}}
 
+// ---------- nutrition ----------
+const FOODS=`Гречка сухая|313|12.6|3.3|62;Гречка варёная|110|4.2|1.1|21;Рис белый сухой|344|6.7|0.7|79;Рис варёный|130|2.7|0.3|28;Овсяные хлопья сухие|366|12|6|62;Макароны сухие|350|12|1.5|72;Макароны варёные|158|5.5|0.9|31;Картофель варёный|82|2|0.4|17;Хлеб белый|266|8|3|50;Хлеб ржаной|214|6.6|1.2|40;Куриная грудка сырая|113|23.6|1.9|0;Куриная грудка варёная|137|29.8|1.8|0;Индейка филе|115|22|2|0;Говядина нежирная варёная|250|26|15|0;Фарш говяжий|212|17|15|0;Лосось|208|20|13|0;Тунец в собственном соку|96|21|1|0;Треска|82|17.8|0.7|0;Яйцо куриное|157|12.7|11.5|0.7;Творог 5%|121|17|5|1.8;Творог 0-1%|71|16|0.6|1.3;Молоко 2.5%|52|2.8|2.5|4.7;Кефир 1%|40|3|1|4;Йогурт греческий|73|10|2|3.5;Сыр твёрдый|350|25|27|0;Сметана 15%|158|2.6|15|3;Банан|96|1.5|0.2|21;Яблоко|47|0.4|0.4|10;Апельсин|43|0.9|0.2|8;Огурец|15|0.8|0.1|2.8;Помидор|20|0.9|0.2|3.7;Брокколи|34|2.8|0.4|6.6;Морковь|35|1.3|0.1|6.9;Масло оливковое|884|0|100|0;Масло сливочное|748|0.5|82.5|0.8;Арахисовая паста|588|25|50|20;Миндаль|579|21|50|22;Грецкий орех|654|15|65|7;Протеин сывороточный|380|75|6|8;Мёд|329|0.8|0|81;Сахар|399|0|0|100;Тёмный шоколад|540|6|35|48;Изюм|299|3|0.5|79;Хумус|166|8|10|14;Тофу|76|8|4.8|1.9;Чечевица варёная|116|9|0.4|20;Фасоль варёная|127|8.7|0.5|23`.split(';').map(l=>{const[n,k,p,f,c]=l.split('|');return{n,k:+k,p:+p,f:+f,c:+c}});
+const dayKey=o=>new Date(Date.now()+o*864e5).toLocaleDateString('sv'),r1=v=>Math.round(v*10)/10,mac=(x,g)=>({k:Math.round(x.k*g/100),p:r1(x.p*g/100),f:r1(x.f*g/100),c:r1(x.c*g/100)});
+const allFoods=()=>{const m=new Map();[...FOODS,...FD].forEach(x=>m.set(x.n.toLowerCase(),x));return[...m.values()]};
+function addMeal(it){const d=dayKey(ND),m=M.find(x=>x.id==d),items=[...(m?m.items:[]),{...it,t:Date.now()}];setDoc(P('meals',d),{d,items});toast('Добавлено: '+it.k+' ккал')}
+function v3(){const d=dayKey(ND),m=M.find(x=>x.id==d),it=m?m.items:[],t=it.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0}),G=S.goal||{k:3000,p:150,f:80,c:380},dt=new Date(Date.now()+ND*864e5);
+const pr=(l,v,g,u)=>`<div style="margin-bottom:10px"><div class="row"><span class="grow">${l}</span><span class="m">${Math.round(v)} / ${g} ${u}</span></div><div class="bar" style="width:${Math.min(100,v/g*100)}%"></div></div>`;
+return`<h2>Питание</h2><div class="card"><div class="row"><button class="x" data-a="dp">‹</button><b class="grow" style="text-align:center">${ND==0?'Сегодня':dt.toLocaleDateString('ru',{day:'numeric',month:'long'})}</b><button class="x" data-a="dn">›</button></div></div><div class="card"><div class="row" style="margin-bottom:10px"><div class="big grow">${Math.round(t.k)} ккал</div><button class="chip" style="padding:0 12px" data-a="goal">Цели</button></div>${pr('Калории',t.k,G.k,'ккал')}${pr('Белки',t.p,G.p,'г')}${pr('Жиры',t.f,G.f,'г')}${pr('Углеводы',t.c,G.c,'г')}</div><button class="btn pri" data-a="addF">+ Добавить еду</button>${it.map((x,i)=>`<div class="card row"><div class="grow"><b>${esc(x.n)}</b> <span class="m">${x.g} г</span><div class="m">${x.k} ккал · Б ${x.p} · Ж ${x.f} · У ${x.c}</div></div><button class="x" data-a="delF" data-i="${i}">✕</button></div>`).join('')||'<p class="m">Пока пусто. Добавь первый приём пищи.</p>'}`}
+function foodPick(){const s=$('#sheet');s.hidden=false;
+s.innerHTML='<div class="sh"><div class="row" style="margin-bottom:8px"><input id="q" placeholder="Поиск продукта"><button class="x" id="cl">✕</button></div><button class="btn pri" id="nf">+ Своя еда</button><div id="pl"></div></div>';
+const list=()=>{const q=$('#q').value.trim().toLowerCase();$('#pl').innerHTML=allFoods().filter(x=>x.n.toLowerCase().includes(q)).map(x=>`<button class="pi" data-fi="${esc(x.n)}"><span class="grow" style="text-align:left">${esc(x.n)}</span><span class="m">${x.k} · Б${x.p} Ж${x.f} У${x.c}</span></button>`).join('')};
+$('#q').oninput=list;list();$('#nf').onclick=()=>newFood($('#q').value.trim());
+$('#pl').onclick=e=>{const b=e.target.closest('.pi');if(b)gramSheet(allFoods().find(x=>x.n===b.dataset.fi))}}
+function gramSheet(x){const s=$('#sheet');s.hidden=false;
+s.innerHTML=`<div class="sh"><div class="row"><b class="grow big">${esc(x.n)}</b><button class="x" id="cl">✕</button></div><p class="m">На 100 г: ${x.k} ккал · Б ${x.p} · Ж ${x.f} · У ${x.c}</p><input id="gr" inputmode="decimal" value="100" style="font-size:28px;margin-bottom:8px"><div class="pg">${[50,100,150,200,300].map(v=>`<button class="chip" data-gv="${v}">${v}</button>`).join('')}</div><div id="gp" class="card"></div><button class="btn pri" id="ga">Добавить</button></div>`;
+const g0=()=>parseFloat($('#gr').value.replace(',','.'))||0,upd=()=>{const m=mac(x,g0());$('#gp').innerHTML=`<b>${m.k} ккал</b> · Б ${m.p} · Ж ${m.f} · У ${m.c}`};
+$('#gr').oninput=upd;upd();$('#gr').select();
+s.querySelector('.pg').onclick=e=>{const b=e.target.closest('[data-gv]');if(b){$('#gr').value=b.dataset.gv;upd()}};
+$('#ga').onclick=()=>{const g=g0();if(!(g>0))return toast('Введи граммы');addMeal({n:x.n,g,...mac(x,g)});s.hidden=true}}
+function newFood(name){const s=$('#sheet');
+s.innerHTML=`<div class="sh"><div class="row"><b class="grow big">Новый продукт</b><button class="x" id="cl">✕</button></div><p class="m">Значения на 100 г продукта.</p><input id="nn" placeholder="Название" value="${esc(name)}" style="margin-bottom:8px">${[['k','Калории, ккал'],['p','Белки, г'],['f','Жиры, г'],['c','Углеводы, г']].map(([k,l])=>`<input id="n_${k}" inputmode="decimal" placeholder="${l}" style="margin-bottom:8px">`).join('')}<button class="btn pri" id="sv">Сохранить</button></div>`;
+$('#sv').onclick=()=>{const n=$('#nn').value.trim();if(!n)return toast('Введи название');const x={n};for(const k of 'kpfc')x[k]=parseFloat($('#n_'+k).value.replace(',','.'))||0;setDoc(P('foods',exId(n)),x);gramSheet(x)}}
+function goalSheet(){const s=$('#sheet'),G=S.goal||{k:3000,p:150,f:80,c:380};s.hidden=false;
+s.innerHTML=`<div class="sh"><div class="row"><b class="grow big">Цели на день</b><button class="x" id="cl">✕</button></div>${[['k','Калории, ккал'],['p','Белки, г'],['f','Жиры, г'],['c','Углеводы, г']].map(([k,l])=>`<div class="m" style="margin-top:8px">${l}</div><input id="g_${k}" inputmode="numeric" value="${G[k]}">`).join('')}<button class="btn" id="gc" style="margin-top:12px">Рассчитать для набора массы</button><p class="m">Ориентир: около 38 ккал, 2 г белка и 1 г жира на кг веса, остальное углеводы. Приблизительно, подстрой под себя.</p><button class="btn pri" id="gs">Сохранить</button></div>`;
+$('#gc').onclick=()=>{const b=[...B].sort((a,c)=>c.d-a.d)[0];if(!b)return toast('Сначала запиши вес тела в Статистике');const kg=b.kg,p=Math.round(kg*2),f=Math.round(kg),k=Math.round(kg*38/50)*50;$('#g_k').value=k;$('#g_p').value=p;$('#g_f').value=f;$('#g_c').value=Math.round((k-p*4-f*9)/4)};
+$('#gs').onclick=()=>{const g={};for(const k of 'kpfc')g[k]=+$('#g_'+k).value||0;setS({goal:g});s.hidden=true;draw()}}
+
 // ---------- data ----------
 const sub=(n,f)=>onSnapshot(collection(db,'users',U.uid,n),s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(!document.activeElement?.matches('#v input'))draw()});
-onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];U=u;W=[];T=[];X=[];B=[];SX=[];rebuild();
-if(u){unsub=[sub('workouts',a=>W=a.sort((x,y)=>y.start-x.start)),sub('templates',a=>T=a),sub('exercises',a=>{X=a;rebuild()}),sub('body',a=>B=a),sub('settings',a=>{const m=a.find(x=>x.id=='main');if(m){const{id,...r}=m;Object.assign(S,r);localStorage.S=JSON.stringify(S);applyTheme()}})];unsub.push(onSnapshot(collection(db,'ex'),q=>{SX=q.docs.map(d=>({...d.data(),id:d.id}));rebuild();if(!document.activeElement?.matches('#v input'))draw()}));if(cur())wl()}draw()});
+onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];U=u;W=[];T=[];X=[];B=[];SX=[];M=[];FD=[];rebuild();
+if(u){unsub=[sub('workouts',a=>W=a.sort((x,y)=>y.start-x.start)),sub('templates',a=>T=a),sub('exercises',a=>{X=a;rebuild()}),sub('body',a=>B=a),sub('meals',a=>M=a),sub('foods',a=>FD=a),sub('settings',a=>{const m=a.find(x=>x.id=='main');if(m){const{id,...r}=m;Object.assign(S,r);localStorage.S=JSON.stringify(S);applyTheme()}})];unsub.push(onSnapshot(collection(db,'ex'),q=>{SX=q.docs.map(d=>({...d.data(),id:d.id}));rebuild();if(!document.activeElement?.matches('#v input'))draw()}));if(cur())wl()}draw()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
