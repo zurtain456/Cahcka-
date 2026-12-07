@@ -65,7 +65,7 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmai
 import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ====== ВСТАВЬ СВОЙ КОНФИГ ИЗ FIREBASE (Project settings → Your apps → Web) ======
-const cfg={apiKey:"AIzaSyB7wnqZdpmSDOr3oiYfaw0iOjrzj",authDomain:"cochka-44dda.firebaseapp.com",projectId:"cochka-44dda",appId:"1:456804983981:web:db8077dca440bd885a5224"};
+const cfg={apiKey:"AIzaSyB7wnqZdpmSDOr3oiYfaw0iOjrzj-H6IZc",authDomain:"cochka-44dda.firebaseapp.com",projectId:"cochka-44dda",storageBucket:"cochka-44dda.firebasestorage.app",messagingSenderId:"456804983981",appId:"1:456804983981:web:db8077dca440bd885a5224"};
 // =================================================================================
 
 const app=initializeApp(cfg),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache()});
